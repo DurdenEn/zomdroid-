@@ -21,6 +21,14 @@ public class ZomdroidApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+                final java.io.File crashFile = new java.io.File(getExternalFilesDir(null), "crash.txt");
+        final Thread.UncaughtExceptionHandler oldHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try (java.io.PrintWriter pw = new java.io.PrintWriter(crashFile)) {
+                e.printStackTrace(pw);
+            } catch (Throwable ignored) {}
+            if (oldHandler != null) oldHandler.uncaughtException(t, e);
+        });
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(@NonNull Activity activity, Bundle savedInstanceState) {
